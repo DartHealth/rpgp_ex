@@ -17,6 +17,11 @@ ignore = [
   # Affects NIST P-curve and X448 decryption, and each encryption's one-time ECDH secret;
   # Cv25519 does not use crypto-bigint.
   { id = "RUSTSEC-2026-0387", reason = "No 0.5 fix; P-curve/X448 ECDH timing only, see README Security" },
+  # curve25519-dalek's AVX-512 backend miscomputes scalar multiplication by an attacker-chosen
+  # point (via pgp, ed25519-dalek and x25519-dalek). Fixed only in 5.1.0; pgp 0.21 and 0.22 both
+  # require ^4.1.3. In 4.1.3 the AVX-512 code compiles only on a nightly toolchain, and every
+  # build here (CI and release binaries) uses stable, so the shipped pgp_port never contains it.
+  { id = "RUSTSEC-2026-0620", reason = "No 4.x fix; AVX-512 backend is nightly-only and we build on stable, see README Security" },
 ]
 
 [licenses]

@@ -79,6 +79,12 @@ fingerprints and error codes, never keys, passphrases or plaintext.
   Encrypting to an RSA public key is unaffected. Encrypting to a NIST P-curve or X448 public key
   never uses the recipient's secret key, but each message's one-time ECDH secret goes through
   `crypto-bigint`, so observing that one operation could reveal that message's session key.
+- **Build `pgp_port` from source with stable Rust.** On a nightly toolchain, `curve25519-dalek`
+  4.1.3 switches to its AVX-512 backend on CPUs that support it, and that backend can compute
+  Ed25519 scalar multiplications wrongly for attacker-chosen points
+  ([RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620); fixed only in 5.1.0,
+  which rPGP cannot use yet). Cv25519 decryption is unaffected either way. The prebuilt binaries
+  are built with stable Rust and don't include that backend.
 - **Leave AEAD out of the key's preferences** if you want senders to use SEIPDv1. GnuPG 2.4 and
   later send OCB to any key that advertises AEAD, which GnuPG's default preferences do. rpgp_ex
   decrypts both, but SEIPDv1 streams in a few MiB, while OCB holds a chunk of up to 4 MiB in
